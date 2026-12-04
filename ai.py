@@ -36,7 +36,7 @@ def api_key():
 def model_name():
     if _auto_model:
         return _auto_model
-    return os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.8-flash"
+    return os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.1-flash-lite"
 
 
 def list_models():
@@ -150,7 +150,7 @@ def analyze_meeting(m):
 
     if resp.status_code in (500, 503):
         raise AIError("Gemini is overloaded right now (HTTP 503). Try again in a minute, "
-                      "or set GEMINI_MODEL=gemini-flash-latest in .env.")
+                      "or set GEMINI_MODEL=gemini-3.1-flash-lite in .env.")
     if resp.status_code == 429:
         raise AIError("Gemini free-tier rate limit reached. Wait a minute and try again.")
     if resp.status_code in (400, 401, 403):
@@ -175,6 +175,9 @@ def _call(body, attempts=3):
                 headers={"x-goog-api-key": api_key(), "Content-Type": "application/json"},
                 json=body, timeout=60,
             )
+        except requests.Timeout as e:
+            raise AIError(f"Gemini model '{model_name()}' did not answer within 60 seconds (it is probably "
+                          "overloaded). Set GEMINI_MODEL=gemini-3.1-flash-lite in .env and try again.") from e
         except requests.RequestException as e:
             raise AIError(f"Could not reach the Gemini API: {e}") from e
         if resp.status_code not in (500, 503) or i == attempts - 1:

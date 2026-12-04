@@ -38,7 +38,7 @@ Cost is calculated, not stored: `attendees × duration / 60 × hourly_rate`.
 | Frontend | HTML, CSS, plain JavaScript (`templates/index.html`, `static/`) |
 | Backend | Python 3, Flask |
 | Database | SQLite (Python's built-in `sqlite3` module; file `meetings.db`) |
-| AI | Google Gemini API, free tier (`gemini-2.5-flash` by default), called with `requests` |
+| AI | Google Gemini API, free tier (`gemini-3.1-flash-lite` by default, set in `.env`), called with `requests` |
 | Config | `python-dotenv` to read the API key from `.env` |
 | AI coding assistant | Claude Code |
 
@@ -53,14 +53,26 @@ You need Python 3.10 or newer.
    ```bash
    python -m venv venv
    ```
+   Activate it. **Windows (PowerShell):**
+
+   ```powershell
+   .\venv\Scripts\Activate.ps1
+   ```
+
+   If PowerShell says "running scripts is disabled on this system", run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate again.
+
+   **macOS / Linux:**
+
    ```bash
-   source venv/bin/activate        # Windows: venv\Scripts\activate
+   source venv/bin/activate
    ```
    ```bash
    pip install -r requirements.txt
    ```
 
-3. **Add your key:** copy `.env.example` to `.env` and replace `your-gemini-api-key-here` with your key. `.env` is in `.gitignore`, so the key is never committed.
+3. **Add your key:** copy `.env.example` to `.env` (Windows: `copy .env.example .env`, then `notepad .env`) and replace `your-gemini-api-key-here` with your key. `.env` is in `.gitignore`, so the key is never committed.
+
+   To see which models your key can use, run `python check_models.py`. If the model in `.env` is not available (HTTP 404), the app automatically switches to the newest available Flash model and prints which one it chose.
 
 4. **(Optional) Load 3 sample meetings:**
 
@@ -87,6 +99,7 @@ app.py              Flask routes (the API and the page)
 ai.py               Prompt, Gemini API call, JSON parsing/cleaning, fallback
 db.py               SQLite schema and queries
 seed.py             Loads sample meetings
+check_models.py     Lists the Gemini models your key can use
 templates/index.html
 static/app.js       Calls the API, renders the scorecard and history
 static/style.css
@@ -105,4 +118,6 @@ requirements.txt
 - There are no user accounts, so everyone using the same server shares the same meeting list.
 - The score is the AI's judgment and can change a little between runs. **Re-analyze** keeps every past analysis in the database, but the page only shows the latest one.
 - Meetings cannot be edited after saving; delete one and save it again instead.
+- On the free tier, the newest Gemini Flash models (e.g. `gemini-3.5-flash`, `gemini-3.8-flash`) were often overloaded during testing: HTTP 503 or no answer within 60 seconds. `gemini-3.1-flash-lite` answered in about 3 seconds, so it is the default. The app retries 503 errors up to 3 times and shows a clear message on timeout.
+- Google retires Gemini model names over time. The app falls back to an available Flash model automatically, but you can pin one with `GEMINI_MODEL` in `.env`.
 - Cost is an estimate based on one average hourly rate for everyone.
