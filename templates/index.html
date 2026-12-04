@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meeting Value Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Meeting Value Tracker</h1>
+      <p class="sub">Paste your meeting notes. AI reads them, pulls out decisions and action items, and judges whether the meeting was worth everyone's time.</p>
+    </div>
+    <p class="status" id="status">Checking AI…</p>
+  </header>
+
+  <div class="main">
+    <form id="f" autocomplete="off" novalidate>
+      <div><label for="title">Meeting title</label><input type="text" id="title" required></div>
+      <div class="row">
+        <div><label for="date">Date</label><input type="date" id="date"></div>
+        <div><label for="duration_min">Length (min)</label><input type="number" id="duration_min" min="1" step="5" inputmode="numeric"></div>
+        <div><label for="attendees">Attendees</label><input type="number" id="attendees" min="1" inputmode="numeric"></div>
+        <div><label for="needed">Really needed</label><input type="number" id="needed" min="0" inputmode="numeric"></div>
+      </div>
+      <div class="row">
+        <div><label for="hourly_rate">Avg. hourly cost ($)</label><input type="number" id="hourly_rate" min="0" step="5" inputmode="numeric"></div>
+        <div class="ckwrap"><label class="ck"><input type="checkbox" id="had_agenda">Agenda sent beforehand</label></div>
+      </div>
+      <div><label for="goal">Goal of the meeting <span class="hint">one sentence</span></label><input type="text" id="goal"></div>
+      <div>
+        <div class="nlab"><label for="notes">Meeting notes</label><button type="button" class="ghost small" id="sample">Load sample notes</button></div>
+        <textarea id="notes" rows="10" required placeholder="Paste or type the raw notes: who said what, what was agreed, who will do what by when."></textarea>
+      </div>
+      <div class="btns">
+        <button type="submit" id="go">Analyze &amp; save</button>
+        <button type="button" class="ghost" id="clear">Clear form</button>
+        <span class="msg" id="msg" role="status"></span>
+      </div>
+    </form>
+
+    <aside class="res"><div class="card" id="card" aria-live="polite">
+      <div id="empty" class="cempty">
+        <svg class="gauge" viewBox="0 0 220 124" aria-hidden="true"><path class="trk" d="M20 112 A90 90 0 0 1 200 112"/></svg>
+        <p>Fill in the form and click <b>Analyze &amp; save</b>, or open a meeting from the history below.</p>
+      </div>
+      <div id="result" hidden>
+        <p class="ctitle" id="rTitle"></p>
+        <svg class="gauge" viewBox="0 0 220 124" aria-hidden="true"><path class="trk" d="M20 112 A90 90 0 0 1 200 112"/><path class="val" id="arc" d="M20 112 A90 90 0 0 1 200 112" pathLength="100" stroke-dasharray="0 100"/></svg>
+        <div class="score" id="rScore">0</div>
+        <p class="verdict" id="rVerdict"></p>
+        <p class="summary" id="rSummary"></p>
+        <div class="figs">
+          <div class="fg"><b id="rCost"></b><span>people cost</span></div>
+          <div class="fg"><b id="rHours"></b><span>person-hours</span></div>
+          <div class="fg"><b id="rDec"></b><span>decisions</span></div>
+          <div class="fg"><b id="rAct"></b><span>action items with owner</span></div>
+        </div>
+        <p class="async" id="rAsync" hidden>AI thinks this could have been a message or a shared doc.</p>
+        <h3>Why this score</h3><ul id="rReasons"></ul>
+        <h3>Decisions</h3><ul id="rDecisions"></ul>
+        <h3>Action items</h3><ul id="rActions"></ul>
+        <h3>Next time</h3><ul id="rTips"></ul>
+        <div class="cfoot">
+          <span id="rModel"></span>
+          <button type="button" class="ghost small" id="re">Re-analyze</button>
+        </div>
+      </div>
+    </div></aside>
+  </div>
+</div></div>
+
+<div class="band hist"><div class="wrap">
+  <h2>Saved meetings</h2>
+  <div class="sum" id="sum"></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Date</th><th>Meeting</th><th class="r">Length</th><th class="r">People</th><th class="r">Cost</th><th class="r">Score</th><th>Verdict</th><th></th></tr></thead>
+    <tbody id="tb"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+  </table></div>
+</div></div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

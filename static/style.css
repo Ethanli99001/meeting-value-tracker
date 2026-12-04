@@ -1,0 +1,78 @@
+/* VOICE work tool, calm and exact, like a meeting ledger
+   IDEA a scorecard stamped onto each meeting: what it cost vs. what it produced
+   PICTURE a large score gauge on a mint field with verdict, cost and extracted items
+   COLOUR white / black, one mint field, red for "Not worth it"; dark mode is black with mint ink
+   TYPE Space Grotesk for figures + Inter for text
+   LAYOUT laptop: form left, sticky scorecard right; phone: title, scorecard, form */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0d0c);--ink:light-dark(#0b0b0b,#f2f2f0);--mute:light-dark(#5c605d,#a3a8a4);--line:light-dark(#dcdedb,#2c2f2d);--mint:light-dark(#b8f5d0,#123a26);--mintink:light-dark(#06110b,#b8f5d0);--field:light-dark(#fff,#151716);--red:light-dark(#c8180e,#ff6b5e);--amber:light-dark(#8a5a00,#ffcf6b)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+h1{font:700 clamp(32px,4.4vw,48px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+h2{font:700 24px/1.2 "Space Grotesk",sans-serif;margin:0 0 16px}
+h3{font:600 14px/1.3 Inter,sans-serif;margin:16px 0 4px}
+.sub{color:var(--mute);margin:0;max-width:62ch}
+.status{font-size:13px;color:var(--mute);margin:0;padding:6px 12px;border:1px solid var(--line);border-radius:99px}
+.status.ok{color:var(--mintink);background:var(--mint);border-color:transparent}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(20px,3vw,40px);align-items:start;margin-top:28px}
+form{display:grid;gap:18px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:14px}
+label{display:block;font-weight:500;font-size:15px;margin-bottom:6px}
+.hint{color:var(--mute);font-size:13px;font-weight:400}
+input[type=text],input[type=number],input[type=date],textarea{width:100%;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;min-height:200px}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #2fbf71;outline-offset:2px}
+.ckwrap{display:flex;align-items:end}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;margin:0;font-weight:400;width:100%}
+.ck input{width:20px;height:20px;flex:none}
+.nlab{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+button{font:600 15px/1 Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button.small{min-height:34px;padding:0 12px;font-size:13px}
+button:hover{opacity:.88}button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:wait}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{font-size:14px;color:var(--mute)}
+.msg.err{color:var(--red)}
+.card{background:var(--mint);color:var(--mintink);border-radius:14px;padding:24px;position:sticky;top:16px}
+.cempty p{text-align:center;margin:8px 0 0}
+.ctitle{font:600 15px/1.3 Inter,sans-serif;text-align:center;margin:0 0 6px}
+.gauge{width:100%;max-width:280px;display:block;margin:0 auto}
+.gauge path{fill:none;stroke-width:16;stroke-linecap:round}
+.gauge .trk{stroke:color-mix(in srgb,var(--mintink) 14%,transparent)}
+.gauge .val{stroke:var(--mintink);transition:stroke-dasharray .6s ease}
+@media(prefers-reduced-motion:reduce){.gauge .val{transition:none}}
+.score{font:700 clamp(56px,8vw,76px)/1 "Space Grotesk",sans-serif;text-align:center;margin-top:-60px}
+.verdict{text-align:center;font:700 22px/1.3 "Space Grotesk",sans-serif;margin:8px 0 2px}
+.summary{text-align:center;font-size:14px;margin:0 0 16px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fg{background:color-mix(in srgb,var(--bg) 55%,transparent);border-radius:10px;padding:10px 12px}
+.fg b{display:block;font:700 22px/1.2 "Space Grotesk",sans-serif;white-space:nowrap}
+.fg span{font-size:13px}
+.async{margin:12px 0 0;padding:8px 12px;border-radius:8px;background:var(--red);color:#fff;font-size:14px;font-weight:500}
+.card ul{margin:0;padding-left:1.2em;font-size:14px}
+.card li.none{list-style:none;margin-left:-1.2em;opacity:.7}
+.cfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--mintink) 25%,transparent);font-size:13px}
+.cfoot button{border-color:var(--mintink);color:var(--mintink)}
+.hist{border-top:1px solid var(--line)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:14px;margin-bottom:20px}
+.sum b{display:block;font:700 30px/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.sum span{color:var(--mute);font-size:14px}
+.sum .bad{color:var(--red)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;border-bottom:1.5px solid var(--ink);padding:8px}
+th.r,td.r{text-align:right}
+td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:middle}
+td.r,td.nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.sel td{background:color-mix(in srgb,var(--mint) 45%,transparent)}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.t0{background:var(--mint);color:var(--mintink)}
+.t1{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}
+.t2{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
+.empty{color:var(--mute);padding:20px 8px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.card{position:static}.res{order:-1}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td:empty{display:none}}
