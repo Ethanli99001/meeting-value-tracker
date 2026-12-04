@@ -1,7 +1,7 @@
 # Meeting Value Tracker
 
 **Author:** Ethan Li (individual project)
-
+**Reflection:** [Vibe Coding Reflection (Google Doc)](https://docs.google.com/document/d/1hemS37g6b4Bg0CQuSU6I2Fk5_55D4uHzkXsqoX1EL6w/edit?usp=sharing)
 Many meetings cost hours of people's time and produce nothing. Meeting Value Tracker lets you paste the raw notes of a meeting. An AI model reads them, pulls out the decisions and action items, scores the meeting from 0 to 100, says whether it was worth holding, and suggests how to run the next one better. Every meeting and its AI analysis is saved in a database, so the team can look back at past meetings and see how much time and money went into meetings that were not worth it.
 
 ## Workflow
