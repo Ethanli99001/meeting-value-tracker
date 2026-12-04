@@ -122,8 +122,10 @@ def get_meeting(meeting_id):
             return None
         m = _row_to_meeting(row)
         m["analysis"] = _row_to_analysis(conn.execute(LATEST_ANALYSIS, (meeting_id,)).fetchone())
-        m["analysis_count"] = conn.execute(
-            "SELECT COUNT(*) FROM analyses WHERE meeting_id = ?", (meeting_id,)).fetchone()[0]
+        # Every analysis ever run for this meeting (newest first), so the page can show the history.
+        m["analyses"] = [_row_to_analysis(r) for r in conn.execute(
+            "SELECT * FROM analyses WHERE meeting_id = ? ORDER BY id DESC", (meeting_id,)).fetchall()]
+        m["analysis_count"] = len(m["analyses"])
         return m
 
 

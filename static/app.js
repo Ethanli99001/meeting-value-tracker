@@ -55,8 +55,8 @@ Someone should book a review meeting next week.`,
     items && items.length ? items.map((x) => `<li>${fmt(x)}</li>`).join('') : '<li class="none">None found</li>';
 
   // Show one saved meeting (with its latest AI analysis) on the mint scorecard.
-  function showResult(m) {
-    const a = m.analysis;
+  // `a` is the analysis to display; by default the latest one.
+  function showResult(m, a = m.analysis) {
     currentId = m.id;
     $('empty').hidden = true;
     $('result').hidden = false;
@@ -82,7 +82,25 @@ Someone should book a review meeting next week.`,
       esc(x.task) + (x.owner ? ` — <b>${esc(x.owner)}</b>` : ' — <i>no owner</i>') + (x.due ? `, due ${esc(x.due)}` : ''));
     $('rTips').innerHTML = list(a.tips);
     $('rModel').textContent = `Analyzed by ${a.model} · ${a.created_at} UTC`;
+    renderRuns(m, a);
     renderTable();
+  }
+
+  // Past analyses of this meeting, read from the `analyses` table. Click one to show it.
+  function renderRuns(m, shown) {
+    const runs = m.analyses || [];
+    $('runs').hidden = runs.length < 2;
+    if (runs.length < 2) return;
+    const scores = runs.map((r) => r.score);
+    const lo = Math.min(...scores), hi = Math.max(...scores);
+    $('runsNote').textContent = `· ${runs.length} runs, scores ${lo === hi ? lo : lo + '–' + hi}`;
+    $('runBtns').innerHTML = runs.map((r, i) =>
+      `<button type="button" data-run="${i}" aria-pressed="${r.id === shown.id}">` +
+      `${i === 0 ? 'Latest' : '#' + (runs.length - i)} · <b>${esc(r.score)}</b> · ${esc(r.created_at.slice(5, 16))}</button>`).join('');
+    $('runBtns').onclick = (e) => {
+      const b = e.target.closest('[data-run]');
+      if (b) showResult(m, runs[+b.dataset.run]);
+    };
   }
 
   function renderTable() {

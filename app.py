@@ -6,7 +6,7 @@ Workflow:  user input (web page) -> AI analysis (Gemini) -> SQLite storage -> re
 Routes
   GET    /                         the web page
   GET    /api/meetings             list all saved meetings (with latest AI analysis)
-  GET    /api/meetings/<id>        one meeting with its analysis
+  GET    /api/meetings/<id>        one meeting with its latest analysis and all past analyses
   POST   /api/meetings             save a new meeting, analyze it with AI, store the result
   POST   /api/meetings/<id>/analyze  run the AI analysis again and store a new result
   DELETE /api/meetings/<id>        delete a meeting and its analyses

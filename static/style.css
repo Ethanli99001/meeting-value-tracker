@@ -57,6 +57,11 @@ button:disabled{opacity:.45;cursor:wait}
 .card li.none{list-style:none;margin-left:-1.2em;opacity:.7}
 .cfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--mintink) 25%,transparent);font-size:13px}
 .cfoot button{border-color:var(--mintink);color:var(--mintink)}
+.runs{margin-top:16px}
+.runs h3 span{font-weight:400}
+.runbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.runbtns button{min-height:36px;padding:0 10px;font-size:13px;background:transparent;color:var(--mintink);border:1.5px solid color-mix(in srgb,var(--mintink) 35%,transparent)}
+.runbtns button[aria-pressed=true]{background:var(--mintink);color:var(--mint);border-color:var(--mintink)}
 .hist{border-top:1px solid var(--line)}
 .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:14px;margin-bottom:20px}
 .sum b{display:block;font:700 30px/1.1 "Space Grotesk",sans-serif;white-space:nowrap}

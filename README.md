@@ -1,6 +1,6 @@
 # Meeting Value Tracker
 
-**Team:** _Student 1 name_, _Student 2 name_
+**Author:** Ethan Li (individual project)
 
 Many meetings cost hours of people's time and produce nothing. Meeting Value Tracker lets you paste the raw notes of a meeting. An AI model reads them, pulls out the decisions and action items, scores the meeting from 0 to 100, says whether it was worth holding, and suggests how to run the next one better. Every meeting and its AI analysis is saved in a database, so the team can look back at past meetings and see how much time and money went into meetings that were not worth it.
 
@@ -20,7 +20,7 @@ Web page scorecard + history table  ◀──────┘  (GET /api/meetings
 2. **AI processing:** the backend sends these details to Google Gemini with a prompt that asks for JSON output. The reply is checked and cleaned (score clamped to 0–100, lists forced to the right types) before it is used.
 3. **Database storage:** the meeting is stored in the `meetings` table and the AI result in the `analyses` table, linked by `meeting_id`.
 4. **Results:** the page shows the score gauge, verdict, cost, decisions, action items with owners, and tips.
-5. **Retrieval:** the "Saved meetings" table loads every meeting from the database, with totals (average score, total cost, money spent on "Not worth it" meetings). Click **Open** to reload any meeting, or **Re-analyze** to run the AI again. Each analysis is stored as a new row, so earlier ones are kept.
+5. **Retrieval:** the "Saved meetings" table loads every meeting from the database, with totals (average score, total cost, money spent on "Not worth it" meetings). Click **Open** to reload any meeting, or **Re-analyze** to run the AI again. Each analysis is stored as a new row, so earlier ones are kept. When a meeting has been analyzed more than once, the scorecard shows an **Analysis history** row (e.g. "3 runs, scores 72–78"); click any run to see that analysis again.
 
 ## What is stored
 
@@ -109,14 +109,13 @@ requirements.txt
 
 ## Contributions
 
-- **_Student 1_:** _e.g. backend and database (app.py, db.py), testing the save/load workflow_
-- **_Student 2_:** _e.g. AI prompt and integration (ai.py), frontend testing and the demo video_
+This was an individual project. **Ethan Li** did all of the work: choosing the idea, directing the AI coding assistant, setting up and running the app on Windows, configuring the Gemini API key, diagnosing the API errors (404, 503, timeouts) and choosing a working model, testing the full save-and-retrieve workflow, publishing the code to GitHub, and writing the reflection and demo video.
 
 ## Known limitations
 
 - The Gemini free tier has a rate limit. If you analyze many meetings quickly you will see a "rate limit reached" message; wait a minute and try again.
 - There are no user accounts, so everyone using the same server shares the same meeting list.
-- The score is the AI's judgment and can change a little between runs. **Re-analyze** keeps every past analysis in the database, but the page only shows the latest one.
+- The score is the AI's judgment and can change a little between runs. The Analysis history row shows this range so the user can see how stable the score is.
 - Meetings cannot be edited after saving; delete one and save it again instead.
 - On the free tier, the newest Gemini Flash models (e.g. `gemini-3.5-flash`, `gemini-3.8-flash`) were often overloaded during testing: HTTP 503 or no answer within 60 seconds. `gemini-3.1-flash-lite` answered in about 3 seconds, so it is the default. The app retries 503 errors up to 3 times and shows a clear message on timeout.
 - Google retires Gemini model names over time. The app falls back to an available Flash model automatically, but you can pin one with `GEMINI_MODEL` in `.env`.
